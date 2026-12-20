@@ -23,10 +23,9 @@ const getSessionById = (req, res) => {
 const addSession = (req, res) => {
   const { activite, date, duree, intensite, commentaire } = req.body;
 
-  if (!activite || !date || !duree || duree <= 0 || !intensite) {
-    return res.status(400).json({ message: 'Données invalides' });
-  }
-
+  if (!validateSession(activite, date, duree, intensite)) {
+  return res.status(400).json({ message: 'Données invalides' });
+}
   const newSession = new Session(
     Date.now().toString(),
     activite,
@@ -50,10 +49,10 @@ const updateSession = (req, res) => {
 
   const { activite, date, duree, intensite, commentaire } = req.body;
 
-  if (!activite || !date || !duree || duree <= 0 || !intensite) {
-    return res.status(400).json({ message: 'Données invalides' });
-  }
-
+  if (!validateSession(activite, date, duree, intensite)) {
+  return res.status(400).json({ message: 'Données invalides' });
+}
+  
   sessions[index] = {
     ...sessions[index],
     activite,
@@ -64,6 +63,29 @@ const updateSession = (req, res) => {
   };
 
   res.json(sessions[index]);
+};
+const validateSession = (activite, date, duree, intensite) => {
+  if (!activite || !activite.trim()) {
+    return false;
+  }
+
+  if (!date || isNaN(Date.parse(date))) {
+    return false;
+  }
+
+  if (new Date(date) > new Date()) {
+    return false;
+  }
+
+  if (!Number.isInteger(duree) || duree <= 0) {
+    return false;
+  }
+
+  if (!['faible', 'moyenne', 'élevée'].includes(intensite)) {
+    return false;
+  }
+
+  return true;
 };
 
 const deleteSession = (req, res) => {
