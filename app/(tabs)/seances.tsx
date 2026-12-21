@@ -4,8 +4,11 @@ import {
     ActivityIndicator,
     Alert,
     FlatList,
+    KeyboardAvoidingView,
     Modal,
+    Platform,
     Pressable,
+    ScrollView,
     StyleSheet,
     Text,
     TextInput,
@@ -156,6 +159,7 @@ export default function SeancesScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Mes séances</Text>
+
       <Text style={styles.subtitle}>
         Retrouvez toutes vos activités sportives
       </Text>
@@ -195,76 +199,95 @@ export default function SeancesScreen() {
         />
       )}
 
-      <Modal visible={modalVisible} animationType="slide" transparent>
-        <View style={styles.modalBackground}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>
-              {seanceModifiee ? 'Modifier une séance' : 'Ajouter une séance'}
-            </Text>
+      <Modal
+        visible={modalVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <KeyboardAvoidingView
+          style={styles.modalBackground}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <ScrollView
+            contentContainerStyle={styles.modalScrollContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>
+                {seanceModifiee ? 'Modifier une séance' : 'Ajouter une séance'}
+              </Text>
 
-            <TextInput
-              style={styles.input}
-              placeholder="Activité"
-              placeholderTextColor="#8FA4C1"
-              value={activite}
-              onChangeText={setActivite}
-            />
+              <TextInput
+                style={styles.input}
+                placeholder="Activité"
+                placeholderTextColor="#8FA4C1"
+                value={activite}
+                onChangeText={setActivite}
+              />
 
-            <TextInput
-              style={styles.input}
-              placeholder="Date (YYYY-MM-DD)"
-              placeholderTextColor="#8FA4C1"
-              value={date}
-              onChangeText={setDate}
-            />
+              <TextInput
+                style={styles.input}
+                placeholder="Date (YYYY-MM-DD)"
+                placeholderTextColor="#8FA4C1"
+                value={date}
+                onChangeText={setDate}
+              />
 
-            <TextInput
-              style={styles.input}
-              placeholder="Durée en minutes"
-              placeholderTextColor="#8FA4C1"
-              value={duree}
-              onChangeText={setDuree}
-              keyboardType="numeric"
-            />
+              <TextInput
+                style={styles.input}
+                placeholder="Durée en minutes"
+                placeholderTextColor="#8FA4C1"
+                value={duree}
+                onChangeText={setDuree}
+                keyboardType="numeric"
+              />
 
-            <Text style={styles.label}>Intensité :</Text>
+              <Text style={styles.label}>Intensité :</Text>
 
-            <View style={styles.actions}>
-              {(['faible', 'moyenne', 'élevée'] as Session['intensite'][]).map((niveau) => (
-                <Pressable
-                  key={niveau}
-                  style={[
-                    styles.intensityButton,
-                    intensite === niveau && styles.selectedIntensity,
-                  ]}
-                  onPress={() => setIntensite(niveau)}
-                >
-                  <Text style={styles.buttonText}>{niveau}</Text>
-                </Pressable>
-              ))}
+              <View style={styles.actions}>
+                {(['faible', 'moyenne', 'élevée'] as Session['intensite'][]).map(
+                  (niveau) => (
+                    <Pressable
+                      key={niveau}
+                      style={[
+                        styles.intensityButton,
+                        intensite === niveau && styles.selectedIntensity,
+                      ]}
+                      onPress={() => setIntensite(niveau)}
+                    >
+                      <Text style={styles.buttonText}>{niveau}</Text>
+                    </Pressable>
+                  )
+                )}
+              </View>
+
+              <TextInput
+                style={styles.input}
+                placeholder="Commentaire (facultatif)"
+                placeholderTextColor="#8FA4C1"
+                value={commentaire}
+                onChangeText={setCommentaire}
+                multiline
+              />
+
+              <Pressable
+                style={styles.button}
+                onPress={enregistrerSeance}
+              >
+                <Text style={styles.buttonText}>Enregistrer</Text>
+              </Pressable>
+
+              <Pressable
+                style={styles.cancelButton}
+                onPress={() => setModalVisible(false)}
+              >
+                <Text style={styles.buttonText}>Annuler</Text>
+              </Pressable>
             </View>
-
-            <TextInput
-              style={styles.input}
-              placeholder="Commentaire (facultatif)"
-              placeholderTextColor="#8FA4C1"
-              value={commentaire}
-              onChangeText={setCommentaire}
-              multiline
-            />
-
-            <Pressable style={styles.button} onPress={enregistrerSeance}>
-              <Text style={styles.buttonText}>Enregistrer</Text>
-            </Pressable>
-
-            <Pressable
-              style={styles.cancelButton}
-              onPress={() => setModalVisible(false)}
-            >
-              <Text style={styles.buttonText}>Annuler</Text>
-            </Pressable>
-          </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
@@ -305,15 +328,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   button: {
-    backgroundColor: '#2563EB',
-    padding: 14,
-    borderRadius: 10,
+    backgroundColor: '#6366F1',
+    paddingVertical: 15,
+    paddingHorizontal: 20,
+    borderRadius: 14,
     alignItems: 'center',
     marginBottom: 15,
+    elevation: 3,
   },
   buttonText: {
     color: '#FFFFFF',
     fontWeight: 'bold',
+    fontSize: 14,
   },
   sessionContainer: {
     marginBottom: 15,
@@ -326,23 +352,29 @@ const styles = StyleSheet.create({
   },
   editButton: {
     flex: 1,
-    backgroundColor: '#0D9488',
-    padding: 12,
-    borderRadius: 8,
+    backgroundColor: '#0EA5E9',
+    paddingVertical: 13,
+    borderRadius: 12,
     alignItems: 'center',
+    elevation: 2,
   },
   deleteButton: {
     flex: 1,
-    backgroundColor: '#DC2626',
-    padding: 12,
-    borderRadius: 8,
+    backgroundColor: '#EF4444',
+    paddingVertical: 13,
+    borderRadius: 12,
     alignItems: 'center',
+    elevation: 2,
   },
   modalBackground: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.75)',
     justifyContent: 'center',
     padding: 20,
+  },
+  modalScrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
   },
   modalContent: {
     backgroundColor: '#10233D',
