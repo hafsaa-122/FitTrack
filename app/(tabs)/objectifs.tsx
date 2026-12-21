@@ -1,6 +1,7 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+    Alert,
     ScrollView,
     StatusBar,
     StyleSheet,
@@ -10,20 +11,64 @@ import {
     View,
 } from 'react-native';
 
+import { useObjectives } from '../../hooks/useObjectives';
+
 export default function ObjectifsScreen() {
+  const {
+    objectif: objectifBackend,
+    modifierObjectif,
+    loading,
+  } = useObjectives();
+
   const [objectif, setObjectif] = useState('150');
   const [objectifActuel, setObjectifActuel] = useState(150);
+  const [enregistrement, setEnregistrement] = useState(false);
 
-  const enregistrerObjectif = () => {
+  useEffect(() => {
+    if (objectifBackend) {
+      const valeur = objectifBackend.dureeHebdomadaire;
+      setObjectif(String(valeur));
+      setObjectifActuel(valeur);
+    }
+  }, [objectifBackend]);
+
+  const enregistrerObjectif = async () => {
     const valeur = Number(objectif);
 
-    if (Number.isInteger(valeur) && valeur > 0) {
+    if (!Number.isInteger(valeur) || valeur <= 0) {
+      Alert.alert(
+        'Valeur invalide',
+        'Veuillez saisir un nombre entier positif.'
+      );
+      return;
+    }
+
+    try {
+      setEnregistrement(true);
+
+      await modifierObjectif(valeur);
+
       setObjectifActuel(valeur);
+
+      Alert.alert(
+        'Succès',
+        'Votre objectif hebdomadaire a été mis à jour.'
+      );
+    } catch (error) {
+      Alert.alert(
+        'Erreur',
+        'Impossible de modifier l’objectif. Vérifiez la connexion au serveur.'
+      );
+    } finally {
+      setEnregistrement(false);
     }
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+    >
       <StatusBar barStyle="light-content" />
 
       <View style={styles.header}>
@@ -40,7 +85,11 @@ export default function ObjectifsScreen() {
 
       <View style={styles.mainCard}>
         <Text style={styles.cardLabel}>OBJECTIF HEBDOMADAIRE</Text>
-        <Text style={styles.goalNumber}>{objectifActuel}</Text>
+
+        <Text style={styles.goalNumber}>
+          {loading ? '...' : objectifActuel}
+        </Text>
+
         <Text style={styles.minutes}>minutes par semaine</Text>
 
         <View style={styles.divider} />
@@ -53,7 +102,10 @@ export default function ObjectifsScreen() {
 
       <View style={styles.editCard}>
         <Text style={styles.sectionTitle}>Modifier mon objectif</Text>
-        <Text style={styles.inputLabel}>Durée souhaitée (minutes)</Text>
+
+        <Text style={styles.inputLabel}>
+          Durée souhaitée (minutes)
+        </Text>
 
         <TextInput
           style={styles.input}
@@ -65,10 +117,18 @@ export default function ObjectifsScreen() {
         />
 
         <TouchableOpacity
-          style={styles.button}
+          style={[
+            styles.button,
+            (enregistrement || loading) && styles.buttonDisabled,
+          ]}
           onPress={enregistrerObjectif}
+          disabled={enregistrement || loading}
         >
-          <Text style={styles.buttonText}>Enregistrer l'objectif</Text>
+          <Text style={styles.buttonText}>
+            {enregistrement
+              ? 'Enregistrement...'
+              : "Enregistrer l'objectif"}
+          </Text>
         </TouchableOpacity>
       </View>
 
@@ -87,7 +147,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#071426',
+  },
+  content: {
     paddingHorizontal: 20,
+    paddingBottom: 35,
   },
   header: {
     marginTop: 55,
@@ -182,6 +245,9 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
+  },
+  buttonDisabled: {
+    opacity: 0.6,
   },
   buttonText: {
     color: '#FFFFFF',

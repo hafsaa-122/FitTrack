@@ -1,4 +1,7 @@
 
+import { useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
+
 import {
     ScrollView,
     StatusBar,
@@ -11,7 +14,6 @@ import { useObjectives } from '../../hooks/useObjectives';
 import { useSessions } from '../../hooks/useSessions';
 
 export default function HomeScreen() {
-
   const {
     sessions,
     loading: loadingSessions,
@@ -22,9 +24,16 @@ export default function HomeScreen() {
     objectif,
     loading: loadingObjectif,
     error: errorObjectif,
+    chargerObjectif,
   } = useObjectives();
 
-  
+  // Actualiser l'objectif à chaque retour vers Dashboard
+  useFocusEffect(
+    useCallback(() => {
+      chargerObjectif();
+    }, [])
+  );
+
   const aujourdHui = new Date();
 
   const debutSemaine = new Date(aujourdHui);
@@ -35,11 +44,10 @@ export default function HomeScreen() {
   debutSemaine.setDate(debutSemaine.getDate() - difference);
   debutSemaine.setHours(0, 0, 0, 0);
 
-  
   const finSemaine = new Date(debutSemaine);
   finSemaine.setDate(finSemaine.getDate() + 7);
 
- 
+  // Filtrer les séances de la semaine actuelle
   const seancesSemaine = sessions.filter((session) => {
     const dateSeance = new Date(session.date + 'T00:00:00');
 
@@ -49,33 +57,35 @@ export default function HomeScreen() {
     );
   });
 
- 
+  // Calculer le nombre de séances
   const nombreSeances = seancesSemaine.length;
 
+  // Calculer la durée totale
   const dureeTotale = seancesSemaine.reduce(
     (total, session) => total + session.duree,
     0
   );
 
- 
+  // Récupérer l'objectif hebdomadaire
   const objectifHebdomadaire =
     objectif?.dureeHebdomadaire ?? 150;
 
-  
+  // Calculer le pourcentage de progression
   const pourcentage =
     objectifHebdomadaire > 0
       ? Math.round((dureeTotale / objectifHebdomadaire) * 100)
       : 0;
 
- 
+  // Limiter la barre visuelle à 100%
   const progression = Math.min(pourcentage, 100);
 
+  // Calculer le temps restant
   const tempsRestant = Math.max(
     objectifHebdomadaire - dureeTotale,
     0
   );
 
-
+  // Calculer la durée par activité
   const activites = seancesSemaine.reduce(
     (resultat, session) => {
       const nomActivite = session.activite;
@@ -103,6 +113,7 @@ export default function HomeScreen() {
     1
   );
 
+  // Choisir une icône selon l'activité
   const obtenirEmoji = (activite: string) => {
     const nom = activite.toLowerCase();
 
