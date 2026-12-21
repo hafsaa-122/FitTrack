@@ -2,7 +2,7 @@
 import { Session } from '../types/Session';
 import API_URL from './api';
 
-
+// Récupérer toutes les séances
 export const getSessions = async (): Promise<Session[]> => {
   const response = await fetch(`${API_URL}/sessions`);
 
