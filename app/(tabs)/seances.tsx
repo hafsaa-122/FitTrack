@@ -42,7 +42,6 @@ export default function SeancesScreen() {
     try {
       setLoading(true);
       setError('');
-
       const data = await getSessions();
       setSeances(data);
     } catch (err) {
@@ -81,6 +80,23 @@ export default function SeancesScreen() {
       Alert.alert('Erreur', 'Veuillez remplir les champs obligatoires');
       return;
     }
+    const dateSaisie = new Date(`${date.trim()}T00:00:00`);
+const dateAujourdhui = new Date();
+
+dateAujourdhui.setHours(0, 0, 0, 0);
+
+if (
+  !/^\d{4}-\d{2}-\d{2}$/.test(date.trim()) ||
+  isNaN(dateSaisie.getTime()) ||
+  dateSaisie > dateAujourdhui ||
+  dateSaisie.toISOString().slice(0, 10) !== date.trim()
+) {
+  Alert.alert(
+    'Erreur',
+    'La date doit être valide et ne doit pas être dans le futur'
+  );
+  return;
+}
 
     const dureeNombre = Number(duree);
 
@@ -159,7 +175,6 @@ export default function SeancesScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Mes séances</Text>
-
       <Text style={styles.subtitle}>
         Retrouvez toutes vos activités sportives
       </Text>
@@ -177,7 +192,6 @@ export default function SeancesScreen() {
           renderItem={({ item }) => (
             <View style={styles.sessionContainer}>
               <SeanceCard seance={item} />
-
               <View style={styles.actions}>
                 <Pressable
                   style={styles.editButton}
@@ -327,20 +341,24 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 16,
   },
+
+  
   button: {
-    backgroundColor: '#6366F1',
-    paddingVertical: 15,
+    backgroundColor: '#4F46E5',
+    paddingVertical: 16,
     paddingHorizontal: 20,
-    borderRadius: 14,
+    borderRadius: 16,
     alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 15,
-    elevation: 3,
+    elevation: 4,
   },
   buttonText: {
     color: '#FFFFFF',
     fontWeight: 'bold',
     fontSize: 14,
   },
+
   sessionContainer: {
     marginBottom: 15,
   },
@@ -350,22 +368,29 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginBottom: 10,
   },
+
+  
   editButton: {
     flex: 1,
-    backgroundColor: '#0EA5E9',
-    paddingVertical: 13,
-    borderRadius: 12,
+    backgroundColor: '#0284C7',
+    paddingVertical: 14,
+    borderRadius: 14,
     alignItems: 'center',
-    elevation: 2,
+    justifyContent: 'center',
+    elevation: 3,
   },
+
+  
   deleteButton: {
     flex: 1,
-    backgroundColor: '#EF4444',
-    paddingVertical: 13,
-    borderRadius: 12,
+    backgroundColor: '#DC2626',
+    paddingVertical: 14,
+    borderRadius: 14,
     alignItems: 'center',
-    elevation: 2,
+    justifyContent: 'center',
+    elevation: 3,
   },
+
   modalBackground: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.75)',
@@ -378,7 +403,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: '#10233D',
-    borderRadius: 15,
+    borderRadius: 18,
     padding: 20,
   },
   modalTitle: {
@@ -391,28 +416,32 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: '#1E3553',
     color: '#FFFFFF',
-    padding: 12,
-    borderRadius: 8,
+    padding: 13,
+    borderRadius: 10,
     marginBottom: 12,
   },
   label: {
     color: '#FFFFFF',
     marginBottom: 8,
+    fontWeight: '600',
   },
   intensityButton: {
     flex: 1,
     backgroundColor: '#334155',
-    padding: 10,
-    borderRadius: 8,
+    padding: 11,
+    borderRadius: 10,
     alignItems: 'center',
   },
   selectedIntensity: {
     backgroundColor: '#2563EB',
   },
+
+  // Bouton Annuler
   cancelButton: {
     backgroundColor: '#475569',
-    padding: 14,
-    borderRadius: 10,
+    padding: 15,
+    borderRadius: 14,
     alignItems: 'center',
+    justifyContent: 'center',
   },
 });
