@@ -35,14 +35,14 @@ export default function SeancesScreen() {
   const [activite, setActivite] = useState('');
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [duree, setDuree] = useState('');
-  const [intensite, setIntensite] = useState<Session['intensite']>('moyenne');
+  const [intensite, setIntensite] =
+    useState<Session['intensite']>('moyenne');
   const [commentaire, setCommentaire] = useState('');
 
   const chargerSeances = async () => {
     try {
       setLoading(true);
       setError('');
-
       const data = await getSessions();
       setSeances(data);
     } catch (err) {
@@ -79,6 +79,24 @@ export default function SeancesScreen() {
   const enregistrerSeance = async () => {
     if (!activite.trim() || !date.trim() || !duree.trim()) {
       Alert.alert('Erreur', 'Veuillez remplir les champs obligatoires');
+      return;
+    }
+
+    const dateSaisie = new Date(`${date.trim()}T00:00:00`);
+    const dateAujourdhui = new Date();
+
+    dateAujourdhui.setHours(0, 0, 0, 0);
+
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(date.trim()) ||
+      isNaN(dateSaisie.getTime()) ||
+      dateSaisie > dateAujourdhui ||
+      dateSaisie.toISOString().slice(0, 10) !== date.trim()
+    ) {
+      Alert.alert(
+        'Erreur',
+        'La date doit être valide et ne doit pas être dans le futur'
+      );
       return;
     }
 
@@ -272,10 +290,7 @@ export default function SeancesScreen() {
                 multiline
               />
 
-              <Pressable
-                style={styles.button}
-                onPress={enregistrerSeance}
-              >
+              <Pressable style={styles.button} onPress={enregistrerSeance}>
                 <Text style={styles.buttonText}>Enregistrer</Text>
               </Pressable>
 
@@ -333,6 +348,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderRadius: 14,
     alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 15,
     elevation: 3,
   },
@@ -378,7 +394,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: '#10233D',
-    borderRadius: 15,
+    borderRadius: 18,
     padding: 20,
   },
   modalTitle: {
@@ -391,19 +407,20 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: '#1E3553',
     color: '#FFFFFF',
-    padding: 12,
-    borderRadius: 8,
+    padding: 13,
+    borderRadius: 10,
     marginBottom: 12,
   },
   label: {
     color: '#FFFFFF',
     marginBottom: 8,
+    fontWeight: '600',
   },
   intensityButton: {
     flex: 1,
     backgroundColor: '#334155',
-    padding: 10,
-    borderRadius: 8,
+    padding: 11,
+    borderRadius: 10,
     alignItems: 'center',
   },
   selectedIntensity: {
@@ -411,8 +428,9 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     backgroundColor: '#475569',
-    padding: 14,
-    borderRadius: 10,
+    padding: 15,
+    borderRadius: 14,
     alignItems: 'center',
+    justifyContent: 'center',
   },
 });

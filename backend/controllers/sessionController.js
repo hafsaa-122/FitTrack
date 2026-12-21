@@ -1,6 +1,7 @@
 
 const Session = require('../models/Session');
 
+// Données de test en mémoire
 let sessions = [
   new Session(
     '1',
@@ -28,92 +29,131 @@ let sessions = [
   )
 ];
 
+// Validation des données d'une séance
+const validateSession = (activite, date, duree, intensite) => {
+  if (!activite || !activite.trim()) {
+    return false;
+  }
 
-const getAllSessions = (req, res) => {
-  res.json(sessions);
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return false;
+  }
+
+  const [year, month, day] = date.split('-').map(Number);
+  const dateSaisie = new Date(year, month - 1, day);
+
+  if (
+    dateSaisie.getFullYear() !== year ||
+    dateSaisie.getMonth() !== month - 1 ||
+    dateSaisie.getDate() !== day
+  ) {
+    return false;
+  }
+
+  const aujourdHui = new Date();
+  aujourdHui.setHours(0, 0, 0, 0);
+
+  if (dateSaisie > aujourdHui) {
+    return false;
+  }
+
+  if (!Number.isInteger(duree) || duree <= 0) {
+    return false;
+  }
+
+  if (!['faible', 'moyenne', 'élevée'].includes(intensite)) {
+    return false;
+  }
+
+  return true;
 };
 
+// Récupérer toutes les séances
+const getAllSessions = (req, res) => {
+  res.status(200).json(sessions);
+};
 
+// Récupérer une séance par son ID
 const getSessionById = (req, res) => {
-  const session = sessions.find(s => s.id === req.params.id);
+  const session = sessions.find((s) => s.id === req.params.id);
 
   if (!session) {
     return res.status(404).json({
-      message: 'Session non trouvée'
+      message: 'Séance introuvable'
     });
   }
 
-  res.json(session);
+  res.status(200).json(session);
 };
 
-
+// Ajouter une séance
 const addSession = (req, res) => {
   const { activite, date, duree, intensite, commentaire } = req.body;
 
-  if (!activite || !date || !Number.isInteger(duree) || duree <= 0 || !intensite) {
+  if (!validateSession(activite, date, duree, intensite)) {
     return res.status(400).json({
-      message: 'Données invalides'
+      message: 'Données invalides : vérifiez les champs et la date'
     });
   }
 
-  const newSession = new Session(
+  const nouvelleSession = new Session(
     Date.now().toString(),
-    activite,
+    activite.trim(),
     date,
     duree,
     intensite,
     commentaire
   );
 
-  sessions.push(newSession);
+  sessions.push(nouvelleSession);
 
-  res.status(201).json(newSession);
+  res.status(201).json(nouvelleSession);
 };
 
 
 const updateSession = (req, res) => {
-  const index = sessions.findIndex(s => s.id === req.params.id);
+  const index = sessions.findIndex((s) => s.id === req.params.id);
 
   if (index === -1) {
     return res.status(404).json({
-      message: 'Session non trouvée'
+      message: 'Séance introuvable'
     });
   }
 
   const { activite, date, duree, intensite, commentaire } = req.body;
 
-  if (!activite || !date || !Number.isInteger(duree) || duree <= 0 || !intensite) {
+  if (!validateSession(activite, date, duree, intensite)) {
     return res.status(400).json({
-      message: 'Données invalides'
+      message: 'Données invalides : vérifiez les champs et la date'
     });
   }
 
-  sessions[index] = {
-    ...sessions[index],
-    activite,
+  sessions[index] = new Session(
+    req.params.id,
+    activite.trim(),
     date,
     duree,
     intensite,
     commentaire
-  };
+  );
 
-  res.json(sessions[index]);
+  res.status(200).json(sessions[index]);
 };
 
 
 const deleteSession = (req, res) => {
-  const index = sessions.findIndex(s => s.id === req.params.id);
+  const index = sessions.findIndex((s) => s.id === req.params.id);
 
   if (index === -1) {
     return res.status(404).json({
-      message: 'Session non trouvée'
+      message: 'Séance introuvable'
     });
   }
 
   const deleted = sessions.splice(index, 1);
 
-  res.json({
-    message: 'Session supprimée',
+  res.status(200).json({
+    message: 'Séance supprimée avec succès',
     session: deleted[0]
   });
 };
