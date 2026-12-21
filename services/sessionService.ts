@@ -1,8 +1,8 @@
 
-import { Session } from '../types/Session';
+import type { Session } from '../types/Session';
 import API_URL from './api';
 
-
+// Récupérer toutes les séances
 export const getSessions = async (): Promise<Session[]> => {
   const response = await fetch(`${API_URL}/sessions`);
 
@@ -13,31 +13,35 @@ export const getSessions = async (): Promise<Session[]> => {
   return await response.json();
 };
 
-
+// Ajouter une séance
 export const addSession = async (
   session: Omit<Session, 'id'>
 ): Promise<Session> => {
   const response = await fetch(`${API_URL}/sessions`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify(session),
   });
 
   if (!response.ok) {
-    throw new Error('Erreur lors de l’ajout de la séance');
+    throw new Error("Erreur lors de l'ajout de la séance");
   }
 
   return await response.json();
 };
 
-
+// Modifier une séance
 export const updateSession = async (
   id: string,
   session: Omit<Session, 'id'>
 ): Promise<Session> => {
   const response = await fetch(`${API_URL}/sessions/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify(session),
   });
 
@@ -48,6 +52,7 @@ export const updateSession = async (
   return await response.json();
 };
 
+// Supprimer une séance
 export const deleteSession = async (id: string): Promise<void> => {
   const response = await fetch(`${API_URL}/sessions/${id}`, {
     method: 'DELETE',
