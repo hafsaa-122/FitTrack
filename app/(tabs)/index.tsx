@@ -134,11 +134,7 @@ export default function HomeScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <StatusBar
-        barStyle="light-content"
-        backgroundColor="#071426"
-      />
-
+      <StatusBar barStyle="light-content" />
       {/* Header */}
       <View style={styles.header}>
         <View>
