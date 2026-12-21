@@ -1,4 +1,3 @@
-
 import { Tabs } from 'expo-router';
 
 export default function TabLayout() {
@@ -15,6 +14,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="objectifs"
         options={{ title: 'Objectifs' }}
+      />
+      <Tabs.Screen
+        name="calendrier"
+        options={{ title: 'Calendrier' }}
       />
     </Tabs>
   );
